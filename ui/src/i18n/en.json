@@ -176,6 +176,25 @@
         "adminAutoLibraries": "Admin users automatically have access to all libraries"
       }
     },
+    "federated_server": {
+      "name": "Federated Server |||| Federated Servers",
+      "fields": {
+        "name": "Server Name",
+        "url": "Server URL",
+        "username": "Username",
+        "password": "Password",
+        "lastSync": "Last Sync",
+        "syncStatus": "Status",
+        "errorMessage": "Error Message"
+      },
+      "helperTexts": {
+        "password": "Used to generate a secure token. Never stored in cleartext.",
+        "passwordEdit": "Leave blank to keep existing credentials. Entering a new password generates a new secure token."
+      },
+      "action": {
+        "sync": "Sync Now"
+      }
+    },
     "player": {
       "name": "Player |||| Players",
       "fields": {

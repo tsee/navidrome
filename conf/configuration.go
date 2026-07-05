@@ -54,6 +54,9 @@ type configOptions struct {
 	EnableMediaFileCoverArt         bool
 	TranscodingCacheSize            string
 	ImageCacheSize                  string
+	FederationCacheSize             string
+	FederationTimeout               time.Duration
+	AllowLocalFederation            bool
 	AlbumPlayCountMode              string
 	EnableArtworkPrecache           bool
 	AutoImportPlaylists             bool
@@ -749,6 +752,9 @@ func setViperDefaults() {
 	viper.SetDefault("enabletranscodingconfig", false)
 	viper.SetDefault("transcodingcachesize", "100MB")
 	viper.SetDefault("imagecachesize", "100MB")
+	viper.SetDefault("federationcachesize", "500MB")
+	viper.SetDefault("federationtimeout", 30*time.Second)
+	viper.SetDefault("allowlocalfederation", false)
 	viper.SetDefault("albumplaycountmode", consts.AlbumPlayCountModeAbsolute)
 	viper.SetDefault("enableartworkprecache", true)
 	viper.SetDefault("autoimportplaylists", true)

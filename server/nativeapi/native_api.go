@@ -91,6 +91,7 @@ func (api *Router) routes() http.Handler {
 			api.addUserLibraryRoute(r)
 			api.addPluginRoute(r)
 			api.RX(r, "/library", api.libs.NewRepository, true)
+			api.addFederatedServerRoute(r)
 		})
 	})
 

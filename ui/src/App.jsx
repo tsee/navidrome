@@ -22,6 +22,7 @@ import radio from './radio'
 import share from './share'
 import library from './library'
 import plugin from './plugin'
+import federated_server from './federated_server'
 import { Player } from './audioplayer'
 import customRoutes from './routes'
 import {
@@ -170,6 +171,13 @@ const Admin = (props) => {
           <Resource
             name="plugin"
             {...plugin}
+            options={{ subMenu: 'settings' }}
+          />
+        ) : null,
+        permissions === 'admin' ? (
+          <Resource
+            name="federated_server"
+            {...federated_server}
             options={{ subMenu: 'settings' }}
           />
         ) : null,
