@@ -170,6 +170,7 @@ func (r *mediaFileRepository) Put(m *model.MediaFile) error {
 	if m.CreatedAt.IsZero() {
 		m.CreatedAt = time.Now()
 	}
+	m.FederationUpdatedAt = time.Now().UnixMilli()
 	id, err := r.putByMatch(Eq{"path": m.Path, "library_id": m.LibraryID}, m.ID, &dbMediaFile{MediaFile: m})
 	if err != nil {
 		return err

@@ -198,8 +198,13 @@ func (r *albumRepository) Exists(id string) (bool, error) {
 	return r.exists(Eq{"album.id": id})
 }
 
+func (r *albumRepository) Delete(id string) error {
+	return r.delete(Eq{"id": id})
+}
+
 func (r *albumRepository) Put(al *model.Album) error {
 	al.ImportedAt = time.Now()
+	al.FederationUpdatedAt = time.Now().UnixMilli()
 	id, err := r.put(al.ID, &dbAlbum{Album: al})
 	if err != nil {
 		return err

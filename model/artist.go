@@ -11,7 +11,9 @@ import (
 type Artist struct {
 	Annotations `structs:"-"`
 
-	ID string `structs:"id" json:"id"`
+	ID                  string  `structs:"id" json:"id"`
+	FederationUpdatedAt int64   `structs:"federation_updated_at" json:"-" hash:"ignore"`
+	FederatedServerID   *string `structs:"federated_server_id" json:"federatedServerId,omitempty" hash:"ignore"`
 
 	// Data based on tags
 	Name            string `structs:"name" json:"name"`
@@ -81,6 +83,7 @@ type ArtistIndexes []ArtistIndex
 
 type ArtistRepository interface {
 	CountAll(options ...QueryOptions) (int64, error)
+	Delete(id string) error
 	Exists(id string) (bool, error)
 	Put(m *Artist, colsToUpdate ...string) error
 	UpdateExternalInfo(a *Artist) error

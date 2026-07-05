@@ -41,6 +41,10 @@ func (s *SQLStore) Folder(ctx context.Context) model.FolderRepository {
 	return newFolderRepository(ctx, s.getDBXBuilder())
 }
 
+func (s *SQLStore) FederationChanges(ctx context.Context) model.FederationChangesRepository {
+	return NewFederationChangesRepository(ctx, s.getDBXBuilder())
+}
+
 func (s *SQLStore) Genre(ctx context.Context) model.GenreRepository {
 	return NewGenreRepository(ctx, s.getDBXBuilder())
 }
@@ -97,6 +101,10 @@ func (s *SQLStore) Plugin(ctx context.Context) model.PluginRepository {
 	return NewPluginRepository(ctx, s.getDBXBuilder())
 }
 
+func (s *SQLStore) FederatedServer(ctx context.Context) model.FederatedServerRepository {
+	return NewFederatedServerRepository(ctx, s.getDBXBuilder())
+}
+
 func (s *SQLStore) Resource(ctx context.Context, m any) model.ResourceRepository {
 	switch m.(type) {
 	case model.User:
@@ -123,6 +131,8 @@ func (s *SQLStore) Resource(ctx context.Context, m any) model.ResourceRepository
 		return s.Tag(ctx).(model.ResourceRepository)
 	case model.Plugin:
 		return s.Plugin(ctx).(model.ResourceRepository)
+	case model.FederatedServer:
+		return s.FederatedServer(ctx).(model.ResourceRepository)
 	}
 	log.Error("Resource not implemented", "model", reflect.TypeOf(m).Name())
 	return nil

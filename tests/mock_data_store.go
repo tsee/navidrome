@@ -8,28 +8,30 @@ import (
 )
 
 type MockDataStore struct {
-	RealDS               model.DataStore
-	MockedLibrary        model.LibraryRepository
-	MockedFolder         model.FolderRepository
-	MockedGenre          model.GenreRepository
-	MockedAlbum          model.AlbumRepository
-	MockedArtist         model.ArtistRepository
-	MockedMediaFile      model.MediaFileRepository
-	MockedTag            model.TagRepository
-	MockedUser           model.UserRepository
-	MockedProperty       model.PropertyRepository
-	MockedPlayer         model.PlayerRepository
-	MockedPlaylist       model.PlaylistRepository
-	MockedPlayQueue      model.PlayQueueRepository
-	MockedShare          model.ShareRepository
-	MockedTranscoding    model.TranscodingRepository
-	MockedUserProps      model.UserPropsRepository
-	MockedScrobbleBuffer model.ScrobbleBufferRepository
-	MockedScrobble       model.ScrobbleRepository
-	MockedRadio          model.RadioRepository
-	MockedPlugin         model.PluginRepository
-	scrobbleBufferMu     sync.Mutex
-	repoMu               sync.Mutex
+	RealDS                  model.DataStore
+	MockedLibrary           model.LibraryRepository
+	MockedFolder            model.FolderRepository
+	MockedGenre             model.GenreRepository
+	MockedAlbum             model.AlbumRepository
+	MockedArtist            model.ArtistRepository
+	MockedMediaFile         model.MediaFileRepository
+	MockedTag               model.TagRepository
+	MockedUser              model.UserRepository
+	MockedProperty          model.PropertyRepository
+	MockedPlayer            model.PlayerRepository
+	MockedPlaylist          model.PlaylistRepository
+	MockedPlayQueue         model.PlayQueueRepository
+	MockedShare             model.ShareRepository
+	MockedTranscoding       model.TranscodingRepository
+	MockedUserProps         model.UserPropsRepository
+	MockedScrobbleBuffer    model.ScrobbleBufferRepository
+	MockedScrobble          model.ScrobbleRepository
+	MockedRadio             model.RadioRepository
+	MockedPlugin            model.PluginRepository
+	MockedFederatedServer   model.FederatedServerRepository
+	MockedFederationChanges model.FederationChangesRepository
+	scrobbleBufferMu        sync.Mutex
+	repoMu                  sync.Mutex
 
 	// GC tracking
 	GCCalled bool
@@ -247,6 +249,32 @@ func (db *MockDataStore) Plugin(ctx context.Context) model.PluginRepository {
 	return db.MockedPlugin
 }
 
+func (db *MockDataStore) FederatedServer(ctx context.Context) model.FederatedServerRepository {
+	if db.MockedFederatedServer != nil {
+		return db.MockedFederatedServer
+	}
+	if db.RealDS != nil {
+		return db.RealDS.FederatedServer(ctx)
+	}
+	db.MockedFederatedServer = struct {
+		model.FederatedServerRepository
+	}{}
+	return db.MockedFederatedServer
+}
+
+func (db *MockDataStore) FederationChanges(ctx context.Context) model.FederationChangesRepository {
+	if db.MockedFederationChanges != nil {
+		return db.MockedFederationChanges
+	}
+	if db.RealDS != nil {
+		return db.RealDS.FederationChanges(ctx)
+	}
+	db.MockedFederationChanges = struct {
+		model.FederationChangesRepository
+	}{}
+	return db.MockedFederationChanges
+}
+
 func (db *MockDataStore) WithTx(block func(tx model.DataStore) error, label ...string) error {
 	return block(db)
 }
@@ -281,6 +309,8 @@ func (db *MockDataStore) Resource(ctx context.Context, m any) model.ResourceRepo
 		return db.Player(ctx).(model.ResourceRepository)
 	case model.Plugin, *model.Plugin:
 		return db.Plugin(ctx).(model.ResourceRepository)
+	case model.FederatedServer, *model.FederatedServer:
+		return db.FederatedServer(ctx).(model.ResourceRepository)
 	default:
 		return struct{ model.ResourceRepository }{}
 	}

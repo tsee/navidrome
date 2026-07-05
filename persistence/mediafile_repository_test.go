@@ -33,6 +33,7 @@ var _ = Describe("MediaRepository", func() {
 		actual, err := mr.Get("1004")
 		Expect(err).ToNot(HaveOccurred())
 		actual.CreatedAt = time.Time{}
+		actual.FederationUpdatedAt = 0
 		Expect(actual).To(Equal(&songAntenna))
 	})
 

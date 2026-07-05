@@ -223,7 +223,12 @@ func (r *artistRepository) Exists(id string) (bool, error) {
 	return res.Exist > 0, err
 }
 
+func (r *artistRepository) Delete(id string) error {
+	return r.delete(Eq{"id": id})
+}
+
 func (r *artistRepository) Put(a *model.Artist, colsToUpdate ...string) error {
+	a.FederationUpdatedAt = time.Now().UnixMilli()
 	dba := &dbArtist{Artist: a}
 	dba.CreatedAt = new(time.Now())
 	dba.UpdatedAt = dba.CreatedAt

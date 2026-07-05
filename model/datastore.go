@@ -26,6 +26,7 @@ type DataStore interface {
 	Album(ctx context.Context) AlbumRepository
 	Artist(ctx context.Context) ArtistRepository
 	MediaFile(ctx context.Context) MediaFileRepository
+	FederationChanges(ctx context.Context) FederationChangesRepository
 	Genre(ctx context.Context) GenreRepository
 	Tag(ctx context.Context) TagRepository
 	Playlist(ctx context.Context) PlaylistRepository
@@ -40,6 +41,7 @@ type DataStore interface {
 	ScrobbleBuffer(ctx context.Context) ScrobbleBufferRepository
 	Scrobble(ctx context.Context) ScrobbleRepository
 	Plugin(ctx context.Context) PluginRepository
+	FederatedServer(ctx context.Context) FederatedServerRepository
 
 	Resource(ctx context.Context, model any) ResourceRepository
 

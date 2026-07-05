@@ -15,13 +15,15 @@ import (
 type Album struct {
 	Annotations `structs:"-" hash:"ignore"`
 
-	ID            string `structs:"id" json:"id"`
-	LibraryID     int    `structs:"library_id" json:"libraryId"`
-	LibraryPath   string `structs:"-" json:"libraryPath" hash:"ignore"`
-	LibraryName   string `structs:"-" json:"libraryName" hash:"ignore"`
-	Name          string `structs:"name" json:"name"`
-	EmbedArtPath  string `structs:"embed_art_path" json:"-"`
-	AlbumArtistID string `structs:"album_artist_id" json:"albumArtistId"` // Deprecated, use Participants
+	ID                  string  `structs:"id" json:"id"`
+	FederationUpdatedAt int64   `structs:"federation_updated_at" json:"-" hash:"ignore"`
+	LibraryID           int     `structs:"library_id" json:"libraryId"`
+	LibraryPath         string  `structs:"-" json:"libraryPath" hash:"ignore"`
+	LibraryName         string  `structs:"-" json:"libraryName" hash:"ignore"`
+	FederatedServerID   *string `structs:"federated_server_id" json:"federatedServerId,omitempty" hash:"ignore"`
+	Name                string  `structs:"name" json:"name"`
+	EmbedArtPath        string  `structs:"embed_art_path" json:"-"`
+	AlbumArtistID       string  `structs:"album_artist_id" json:"albumArtistId"` // Deprecated, use Participants
 	// AlbumArtist is the display name used for the album artist.
 	AlbumArtist          string   `structs:"album_artist" json:"albumArtist"`
 	MaxYear              int      `structs:"max_year" json:"maxYear"`
@@ -136,6 +138,7 @@ type AlbumCursor iter.Seq2[Album, error]
 
 type AlbumRepository interface {
 	CountAll(...QueryOptions) (int64, error)
+	Delete(id string) error
 	Exists(id string) (bool, error)
 	Put(*Album) error
 	UpdateExternalInfo(*Album) error

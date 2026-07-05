@@ -25,16 +25,18 @@ type MediaFile struct {
 	Annotations  `structs:"-" hash:"ignore"`
 	Bookmarkable `structs:"-" hash:"ignore"`
 
-	ID          string `structs:"id"  json:"id" hash:"ignore"`
-	PID         string `structs:"pid" json:"-" hash:"ignore"`
-	LibraryID   int    `structs:"library_id" json:"libraryId" hash:"ignore"`
-	LibraryPath string `structs:"-" json:"libraryPath" hash:"ignore"`
-	LibraryName string `structs:"-" json:"libraryName" hash:"ignore"`
-	FolderID    string `structs:"folder_id" json:"folderId" hash:"ignore"`
-	Path        string `structs:"path" json:"path" hash:"ignore"`
-	Title       string `structs:"title" json:"title"`
-	Album       string `structs:"album" json:"album"`
-	ArtistID    string `structs:"artist_id" json:"artistId"` // Deprecated: Use Participants instead
+	ID                  string  `structs:"id"  json:"id" hash:"ignore"`
+	PID                 string  `structs:"pid" json:"-" hash:"ignore"`
+	FederationUpdatedAt int64   `structs:"federation_updated_at" json:"-" hash:"ignore"`
+	LibraryID           int     `structs:"library_id" json:"libraryId" hash:"ignore"`
+	LibraryPath         string  `structs:"-" json:"libraryPath" hash:"ignore"`
+	LibraryName         string  `structs:"-" json:"libraryName" hash:"ignore"`
+	FederatedServerID   *string `structs:"federated_server_id" json:"federatedServerId,omitempty" hash:"ignore"`
+	FolderID            string  `structs:"folder_id" json:"folderId" hash:"ignore"`
+	Path                string  `structs:"path" json:"path" hash:"ignore"`
+	Title               string  `structs:"title" json:"title"`
+	Album               string  `structs:"album" json:"album"`
+	ArtistID            string  `structs:"artist_id" json:"artistId"` // Deprecated: Use Participants instead
 	// Artist is the display name used for the artist.
 	Artist        string `structs:"artist" json:"artist"`
 	AlbumArtistID string `structs:"album_artist_id" json:"albumArtistId"` // Deprecated: Use Participants instead
