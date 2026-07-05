@@ -56,6 +56,7 @@ A share of the revenue helps fund the development of Navidrome at no additional 
  - **Themeable**, modern and responsive **Web interface** based on [Material UI](https://material-ui.com)
  - **Compatible** with all Subsonic/Madsonic/Airsonic [clients](https://www.navidrome.org/docs/overview/#apps)
  - **Transcoding** on the fly. Can be set per user/player. **Opus encoding is supported**
+ - **Bidirectional Federation** to interconnect servers and share libraries
  - Translated to **various languages**
 
 ## Translations
