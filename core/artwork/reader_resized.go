@@ -69,9 +69,14 @@ func resizedFromOriginal(ctx context.Context, a *artwork, artID model.ArtworkID,
 func (a *resizedArtworkReader) Key() string {
 	baseKey := fmt.Sprintf("%s.%d", a.cacheKey, a.size)
 	if a.square {
-		return baseKey + ".square"
+		baseKey += ".square"
+	} else {
+		baseKey = fmt.Sprintf("%s.%d", baseKey, conf.Server.CoverArtQuality)
 	}
-	return fmt.Sprintf("%s.%d", baseKey, conf.Server.CoverArtQuality)
+	if conf.Server.EnableWebPEncoding {
+		baseKey += ".webp"
+	}
+	return baseKey
 }
 
 func (a *resizedArtworkReader) LastUpdated() time.Time {
@@ -163,7 +168,9 @@ func resizeStaticImage(data []byte, size int, square bool) (io.Reader, int, erro
 	}
 
 	if originalSize <= size && !square {
-		return nil, originalSize, nil
+		if !conf.Server.EnableWebPEncoding || format == "webp" {
+			return nil, originalSize, nil
+		}
 	}
 
 	// Calculate aspect-fit dimensions
