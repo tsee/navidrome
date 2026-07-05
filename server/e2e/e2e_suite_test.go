@@ -92,6 +92,10 @@ var (
 	streamerSpy *spyStreamer
 	lib         model.Library
 
+	// Dummy remote server for federation testing
+	remoteServer *httptest.Server
+	remoteMux    *http.ServeMux
+
 	// Snapshot paths for fast DB restore
 	dbFilePath   string
 	snapshotPath string
@@ -524,6 +528,11 @@ func setupTestDB() {
 
 	ds = &tests.MockDataStore{RealDS: persistence.New(db.Db())}
 	auth.Init(ds)
+
+	// Set up remote mock server for federation testing
+	remoteMux = http.NewServeMux()
+	remoteServer = httptest.NewServer(remoteMux)
+	DeferCleanup(func() { remoteServer.Close() })
 
 	// Create the Subsonic Router with real DS, streamer spy, and real Decider
 	streamerSpy = &spyStreamer{}

@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -46,10 +47,16 @@ var _ = BeforeSuite(func() {
 	Expect(err).ToNot(HaveOccurred())
 
 	// Ensure we're in the right directory or fallback to known path
-	cwd, _ := os.Getwd()
-	navidromeBin = filepath.Join(cwd, "..", "..", "navidrome")
+	_, filename, _, _ := runtime.Caller(0)
+	projectRoot := filepath.Join(filepath.Dir(filename), "..", "..")
+	navidromeBin = filepath.Join(projectRoot, "navidrome")
 	if _, err := os.Stat(navidromeBin); os.IsNotExist(err) {
-		navidromeBin = "/home/steffenm/navidrome/navidrome"
+		fmt.Println("Compiling Navidrome for E2E tests...")
+		cmd := exec.Command("go", "build", "-tags=netgo,sqlite_fts5", "-o", navidromeBin)
+		cmd.Dir = projectRoot
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		Expect(cmd.Run()).To(Succeed())
 	}
 	Expect(navidromeBin).To(BeAnExistingFile())
 
@@ -153,6 +160,7 @@ func startServer(dataFolder string, port int) *exec.Cmd {
 		"ND_DEVAUTOCREATEADMINPASSWORD=password",
 		"ND_FEDERATIONCACHESIZE=10KB",
 		"ND_ALLOWLOCALFEDERATION=true",
+		"ND_AUTHREQUESTLIMIT=0",
 	)
 	err := cmd.Start()
 	Expect(err).ToNot(HaveOccurred())
@@ -619,8 +627,8 @@ var _ = Describe("Federation Lifecycle", func() {
 		songsA := apiGet(serverAPort, token, "/song?_end=5000")
 		var remoteSongID string
 		for _, s := range songsA {
-			if idStr, ok := s["id"].(string); ok && strings.HasPrefix(idStr, "fed-") {
-				remoteSongID = idStr
+			if s["title"] == "Song 3 B" || s["title"] == "Song 5 B" {
+				remoteSongID = s["id"].(string)
 				break
 			}
 		}
