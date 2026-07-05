@@ -5,11 +5,14 @@ import (
 	"errors"
 	_ "image/gif"
 	"io"
+	"strings"
 	"time"
 
+	"github.com/Masterminds/squirrel"
 	"github.com/navidrome/navidrome/consts"
 	"github.com/navidrome/navidrome/core/external"
 	"github.com/navidrome/navidrome/core/ffmpeg"
+	"github.com/navidrome/navidrome/federation"
 	"github.com/navidrome/navidrome/log"
 	"github.com/navidrome/navidrome/model"
 	"github.com/navidrome/navidrome/resources"
@@ -43,6 +46,47 @@ type artworkReader interface {
 
 func (a *artwork) GetOrPlaceholder(ctx context.Context, id string, size int, square bool) (reader io.ReadCloser, lastUpdate time.Time, err error) {
 	artID, err := a.getArtworkId(ctx, id)
+	if err == nil {
+		entity, errEnt := model.GetEntityByID(ctx, a.ds, artID.ID)
+		if errEnt == nil && entity != nil {
+			var fedID *string
+			var remoteID string
+
+			if album, ok := entity.(*model.Album); ok {
+				fedID = album.FederatedServerID
+				if fedID != nil {
+					mfs, _ := a.ds.MediaFile(ctx).GetAll(model.QueryOptions{
+						Filters: squirrel.Eq{"album_id": album.ID},
+						Max:     1,
+					})
+					if len(mfs) > 0 {
+						parts := strings.Split(mfs[0].Path, "/")
+						remoteID = parts[len(parts)-1]
+					}
+				}
+			} else if artist, ok := entity.(*model.Artist); ok {
+				fedID = artist.FederatedServerID
+				if fedID != nil {
+					mfs, _ := a.ds.MediaFile(ctx).GetAll(model.QueryOptions{
+						Filters: squirrel.Eq{"artist_id": artist.ID},
+						Max:     1,
+					})
+					if len(mfs) > 0 {
+						parts := strings.Split(mfs[0].Path, "/")
+						remoteID = parts[len(parts)-1]
+					}
+				}
+			}
+
+			if fedID != nil && remoteID != "" {
+				reader, errProxy := federation.ProxyArtwork(ctx, a.ds, *fedID, remoteID, size)
+				if errProxy == nil {
+					return reader, time.Now(), nil
+				}
+				log.Warn(ctx, "Failed to proxy federated artwork, falling back to placeholder", "err", errProxy)
+			}
+		}
+	}
 	if err == nil {
 		reader, lastUpdate, err = a.Get(ctx, artID, size, square)
 	}

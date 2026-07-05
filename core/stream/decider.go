@@ -434,6 +434,9 @@ func (s *deciderService) ensureProbed(ctx context.Context, mf *model.MediaFile) 
 	if !conf.Server.DevEnableMediaFileProbe {
 		return nil, nil
 	}
+	if mf.FederatedServerID != nil {
+		return nil, nil
+	}
 
 	result, err := s.ff.ProbeAudioStream(ctx, mf.AbsolutePath())
 	if err != nil {

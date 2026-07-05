@@ -9,12 +9,14 @@ import (
 	"net/http"
 	"os"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/navidrome/navidrome/conf"
 	"github.com/navidrome/navidrome/consts"
 	"github.com/navidrome/navidrome/core/ffmpeg"
+	"github.com/navidrome/navidrome/federation"
 	"github.com/navidrome/navidrome/log"
 	"github.com/navidrome/navidrome/model"
 	"github.com/navidrome/navidrome/model/request"
@@ -83,17 +85,44 @@ func (ms *mediaStreamer) NewStream(ctx context.Context, mf *model.MediaFile, req
 	s := &Stream{ctx: ctx, mf: mf, format: format, bitRate: bitRate}
 	filePath := mf.AbsolutePath()
 
+	if mf.FederatedServerID != nil && strings.HasPrefix(mf.Path, "federation://") {
+		server, err := ms.ds.FederatedServer(ctx).FindByID(*mf.FederatedServerID)
+		if err == nil {
+			client := federation.NewClient(server)
+			parts := strings.Split(mf.Path, "/")
+			remoteID := parts[len(parts)-1]
+			url, err := client.BuildStreamURL(ctx, remoteID)
+			if err == nil {
+				filePath = url
+			}
+		}
+	}
+
 	if format == "raw" {
 		log.Debug(ctx, "Streaming RAW file", "id", mf.ID, "path", filePath,
 			"requestBitrate", req.BitRate, "requestFormat", req.Format, "requestOffset", req.Offset,
 			"originalBitrate", mf.BitRate, "originalFormat", mf.Suffix,
 			"selectedBitrate", bitRate, "selectedFormat", format)
-		f, err := os.Open(filePath)
-		if err != nil {
-			return nil, err
+
+		var f io.ReadCloser
+		if mf.FederatedServerID != nil {
+			var err error
+			f, err = federation.ProxyStream(ctx, ms.ds, mf)
+			if err != nil {
+				return nil, err
+			}
+		} else {
+			var err error
+			f, err = os.Open(filePath)
+			if err != nil {
+				return nil, err
+			}
 		}
+
 		s.ReadCloser = f
-		s.Seeker = f
+		if seeker, ok := f.(io.Seeker); ok {
+			s.Seeker = seeker
+		}
 		s.format = mf.Suffix
 		return s, nil
 	}
