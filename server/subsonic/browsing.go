@@ -9,6 +9,7 @@ import (
 	"github.com/navidrome/navidrome/conf"
 	"github.com/navidrome/navidrome/consts"
 	"github.com/navidrome/navidrome/core/publicurl"
+	"github.com/navidrome/navidrome/federation"
 	"github.com/navidrome/navidrome/log"
 	"github.com/navidrome/navidrome/model"
 	"github.com/navidrome/navidrome/server/subsonic/filter"
@@ -462,6 +463,7 @@ func (api *Router) buildAlbumDirectory(ctx context.Context, album *model.Album) 
 	if err != nil {
 		return nil, err
 	}
+	mfs = federation.DeduplicateMediaFiles(mfs)
 
 	dir.Child = slice.MapWithArg(mfs, ctx, childFromMediaFile)
 	return dir, nil

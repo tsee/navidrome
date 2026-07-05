@@ -20,7 +20,7 @@ func (r *federationChangesRepository) GetChanges(ctx context.Context, cursor int
 	// Query MediaFiles
 	mediaFiles, err := NewMediaFileRepository(ctx, r.db).GetAll(model.QueryOptions{
 		Filters: squirrel.And{
-			squirrel.GtOrEq{"media_file.federation_updated_at": cursor},
+			squirrel.Gt{"media_file.federation_updated_at": cursor},
 			squirrel.Eq{"media_file.federated_server_id": nil},
 		},
 		Sort:  "media_file.federation_updated_at",
@@ -34,7 +34,7 @@ func (r *federationChangesRepository) GetChanges(ctx context.Context, cursor int
 	// Query Albums
 	albums, err := NewAlbumRepository(ctx, r.db).GetAll(model.QueryOptions{
 		Filters: squirrel.And{
-			squirrel.GtOrEq{"album.federation_updated_at": cursor},
+			squirrel.Gt{"album.federation_updated_at": cursor},
 			squirrel.Eq{"album.federated_server_id": nil},
 		},
 		Sort:  "album.federation_updated_at",
@@ -48,7 +48,7 @@ func (r *federationChangesRepository) GetChanges(ctx context.Context, cursor int
 	// Query Artists
 	artists, err := NewArtistRepository(ctx, r.db).GetAll(model.QueryOptions{
 		Filters: squirrel.And{
-			squirrel.GtOrEq{"artist.federation_updated_at": cursor},
+			squirrel.Gt{"artist.federation_updated_at": cursor},
 			squirrel.Eq{"artist.federated_server_id": nil},
 		},
 		Sort:  "artist.federation_updated_at",
@@ -68,7 +68,7 @@ func (r *federationChangesRepository) GetChanges(ctx context.Context, cursor int
 	var tombstones []Tombstone
 	err = r.db.Select("*").
 		From("federation_tombstone").
-		Where(dbx.NewExp("deleted_at >= {:cursor}", dbx.Params{"cursor": cursor})).
+		Where(dbx.NewExp("deleted_at > {:cursor}", dbx.Params{"cursor": cursor})).
 		OrderBy("deleted_at ASC").
 		Limit(1000).
 		All(&tombstones)

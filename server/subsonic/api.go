@@ -138,6 +138,8 @@ func (api *Router) routes() http.Handler {
 			h(r, "getNowPlaying", api.GetNowPlaying)
 			h(r, "getRandomSongs", api.GetRandomSongs)
 			h(r, "getSongsByGenre", api.GetSongsByGenre)
+			r.Get("/getFederationChanges", api.GetFederationChanges)
+			r.Get("/getFederationChanges.view", api.GetFederationChanges)
 		})
 		r.Group(func(r chi.Router) {
 			r.Use(getPlayer(api.players))

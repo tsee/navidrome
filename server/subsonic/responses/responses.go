@@ -12,6 +12,7 @@ type Subsonic struct {
 	Version       string             `xml:"version,attr"                                  json:"version"`
 	Type          string             `xml:"type,attr"                                     json:"type"`
 	ServerVersion string             `xml:"serverVersion,attr"                            json:"serverVersion"`
+	ServerID      string             `xml:"serverId,attr,omitempty"                       json:"serverId,omitempty"`
 	OpenSubsonic  bool               `xml:"openSubsonic,attr,omitempty"                   json:"openSubsonic,omitempty"`
 	Error         *Error             `xml:"error,omitempty"                               json:"error,omitempty"`
 	License       *License           `xml:"license,omitempty"                             json:"license,omitempty"`

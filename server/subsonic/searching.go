@@ -11,6 +11,7 @@ import (
 	. "github.com/Masterminds/squirrel"
 	"github.com/deluan/sanitize"
 	"github.com/navidrome/navidrome/core/publicurl"
+	"github.com/navidrome/navidrome/federation"
 	"github.com/navidrome/navidrome/log"
 	"github.com/navidrome/navidrome/model"
 	"github.com/navidrome/navidrome/server/subsonic/responses"
@@ -106,6 +107,10 @@ func (api *Router) Search2(r *http.Request) (*responses.Subsonic, error) {
 	}
 	mfs, als, as := api.searchAll(ctx, sp, musicFolderIds)
 
+	mfs = federation.DeduplicateMediaFiles(mfs)
+	als = federation.DeduplicateAlbums(als)
+	as = federation.DeduplicateArtists(as)
+
 	response := newResponse()
 	searchResult2 := &responses.SearchResult2{}
 	searchResult2.Artist = slice.Map(as, func(artist model.Artist) responses.Artist {
@@ -140,6 +145,10 @@ func (api *Router) Search3(r *http.Request) (*responses.Subsonic, error) {
 		return nil, err
 	}
 	mfs, als, as := api.searchAll(ctx, sp, musicFolderIds)
+
+	mfs = federation.DeduplicateMediaFiles(mfs)
+	als = federation.DeduplicateAlbums(als)
+	as = federation.DeduplicateArtists(as)
 
 	response := newResponse()
 	searchResult3 := &responses.SearchResult3{}

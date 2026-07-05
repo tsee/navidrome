@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -192,6 +193,11 @@ func (s *scannerImpl) prepareLibrariesForScan(ctx context.Context, state *scanSt
 	var successfulLibs []model.Library
 
 	for _, lib := range state.libraries {
+		if strings.HasPrefix(lib.Path, "federation://") {
+			log.Debug(ctx, "Scanner: Skipping federation virtual library", "lib", lib.Name)
+			continue
+		}
+
 		if lib.LastScanStartedAt.IsZero() {
 			// This is a new scan - mark it as started
 			err := s.ds.Library(ctx).ScanBegin(lib.ID, state.fullScan)

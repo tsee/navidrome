@@ -12,6 +12,7 @@ import (
 	"github.com/navidrome/navidrome/conf"
 	"github.com/navidrome/navidrome/consts"
 	"github.com/navidrome/navidrome/db"
+	"github.com/navidrome/navidrome/federation"
 	"github.com/navidrome/navidrome/log"
 	"github.com/navidrome/navidrome/model"
 	"github.com/navidrome/navidrome/resources"
@@ -87,6 +88,8 @@ func runNavidrome(ctx context.Context) {
 	g.Go(schedulePeriodicBackup(ctx))
 	g.Go(startInsightsCollector(ctx))
 	g.Go(scheduleDBOptimizer(ctx))
+	g.Go(schedulePeriodicFederationSync(ctx))
+	g.Go(scheduleTombstonePruning(ctx))
 	g.Go(startPluginManager(ctx))
 	g.Go(runInitialScan(ctx))
 	if conf.Server.Scanner.Enabled {
@@ -285,6 +288,56 @@ func scheduleDBOptimizer(ctx context.Context) func() error {
 				return
 			}
 			db.Optimize(ctx)
+		})
+		return err
+	}
+}
+
+func schedulePeriodicFederationSync(ctx context.Context) func() error {
+	return func() error {
+		schedule := consts.FederationSyncSchedule
+		if schedule == "" {
+			return nil
+		}
+
+		log.Info(ctx, "Scheduling periodic federation sync", "schedule", schedule)
+		schedulerInstance := scheduler.GetInstance()
+		_, err := schedulerInstance.Add(schedule, func() {
+			ds := CreateDataStore()
+			servers, err := ds.FederatedServer(ctx).FindAll()
+			if err != nil {
+				log.Error(ctx, "Error fetching federated servers for sync", "error", err)
+				return
+			}
+			for _, srv := range servers {
+				job := federation.NewSyncJob(ds, srv)
+				if err := job.Run(ctx); err != nil {
+					log.Error(ctx, "Federation sync job failed", "server", srv.Name, "error", err)
+				}
+			}
+		})
+		return err
+	}
+}
+
+func scheduleTombstonePruning(ctx context.Context) func() error {
+	return func() error {
+		schedule := consts.TombstonePruneSchedule
+		if schedule == "" {
+			return nil
+		}
+
+		log.Info(ctx, "Scheduling federation tombstone pruning", "schedule", schedule)
+		schedulerInstance := scheduler.GetInstance()
+		_, err := schedulerInstance.Add(schedule, func() {
+			ds := CreateDataStore()
+			cutoff := time.Now().Add(-30 * 24 * time.Hour).Unix()
+			count, err := ds.FederationChanges(ctx).PruneTombstones(ctx, cutoff)
+			if err != nil {
+				log.Error(ctx, "Error pruning federation tombstones", "error", err)
+			} else if count > 0 {
+				log.Info(ctx, "Successfully pruned federation tombstones", "count", count)
+			}
 		})
 		return err
 	}
