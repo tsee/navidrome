@@ -23,7 +23,7 @@ var _ = Describe("Federation E2E Harness", func() {
 		remoteMux.HandleFunc("/rest/ping.view", func(w http.ResponseWriter, r *http.Request) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusOK)
-			json.NewEncoder(w).Encode(map[string]any{
+			_ = json.NewEncoder(w).Encode(map[string]any{
 				"subsonic-response": map[string]any{
 					"status":  "ok",
 					"version": "1.16.1",
@@ -48,7 +48,7 @@ var _ = Describe("Federation E2E Harness", func() {
 	It("can run a SyncJob to fetch remote artists and tracks via /changes", func() {
 		// Mock API endpoints
 		remoteMux.HandleFunc("/rest/ping.view", func(w http.ResponseWriter, r *http.Request) {
-			json.NewEncoder(w).Encode(map[string]any{"subsonic-response": map[string]any{"status": "ok", "version": "1.16.1"}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"subsonic-response": map[string]any{"status": "ok", "version": "1.16.1"}})
 		})
 
 		callCount := 0
@@ -57,7 +57,7 @@ var _ = Describe("Federation E2E Harness", func() {
 			fmt.Println("getFederationChanges called with cursor:", cursor)
 			if cursor == "0" && callCount == 0 {
 				callCount++
-				json.NewEncoder(w).Encode(map[string]any{
+				_ = json.NewEncoder(w).Encode(map[string]any{
 					"nextCursor": 100,
 					"upserts": map[string]any{
 						"artists": []map[string]any{{"id": "artist-1", "name": "Remote Artist"}},
@@ -67,7 +67,7 @@ var _ = Describe("Federation E2E Harness", func() {
 					"deletions": map[string]any{},
 				})
 			} else {
-				json.NewEncoder(w).Encode(map[string]any{
+				_ = json.NewEncoder(w).Encode(map[string]any{
 					"nextCursor": 100,
 					"upserts":    map[string]any{},
 					"deletions":  map[string]any{},

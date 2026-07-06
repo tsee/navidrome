@@ -63,7 +63,7 @@ func ProxyStream(ctx context.Context, ds model.DataStore, mf *model.MediaFile) (
 	cacheDir := filepath.Join(conf.Server.CacheFolder.MustPath(), "federation_proxy")
 	if err := os.MkdirAll(cacheDir, 0755); err != nil {
 		log.Warn(ctx, "Failed to create federation proxy cache directory, proxying without caching", err)
-		return remoteStream, nil
+		return remoteStream, nil //nolint:nilerr
 	}
 
 	hash := sha256.Sum256([]byte(mf.ID))
@@ -83,7 +83,7 @@ func ProxyStream(ctx context.Context, ds model.DataStore, mf *model.MediaFile) (
 	f, err := os.Create(tmpPath)
 	if err != nil {
 		log.Warn(ctx, "Failed to create federation proxy cache file, proxying without caching", err)
-		return remoteStream, nil
+		return remoteStream, nil //nolint:nilerr
 	}
 
 	cacheReader, err := os.Open(tmpPath)
@@ -91,7 +91,7 @@ func ProxyStream(ctx context.Context, ds model.DataStore, mf *model.MediaFile) (
 		log.Warn(ctx, "Failed to open cache reader", err)
 		f.Close()
 		os.Remove(tmpPath)
-		return remoteStream, nil
+		return remoteStream, nil //nolint:nilerr
 	}
 
 	return &teeProxy{
@@ -137,7 +137,7 @@ func ProxyArtwork(ctx context.Context, ds model.DataStore, serverID, remoteID st
 	tmpPath := localPath + ".tmp"
 	f, err := os.Create(tmpPath)
 	if err != nil {
-		return remoteStream, nil
+		return remoteStream, nil //nolint:nilerr
 	}
 
 	cacheReader, err := os.Open(tmpPath)
@@ -145,7 +145,7 @@ func ProxyArtwork(ctx context.Context, ds model.DataStore, serverID, remoteID st
 		log.Warn(ctx, "Failed to open cache reader for artwork", err)
 		f.Close()
 		os.Remove(tmpPath)
-		return remoteStream, nil
+		return remoteStream, nil //nolint:nilerr
 	}
 
 	return &teeProxy{
@@ -204,7 +204,7 @@ func (t *teeProxy) Seek(offset int64, whence int) (int64, error) {
 		if t.remoteStream != nil && t.cacheFile != nil {
 			copied, err := io.CopyN(t.cacheFile, t.remoteStream, bytesToSkip)
 			t.writeOffset += copied
-			if err != nil && err != io.EOF {
+			if err != nil && !errors.Is(err, io.EOF) {
 				return t.readOffset, err
 			}
 		}

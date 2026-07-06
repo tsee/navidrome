@@ -90,7 +90,7 @@ var _ = AfterSuite(func() {
 
 func initDB(dataFolder, name string) {
 	musicFolder := filepath.Join(dataFolder, "music")
-	os.MkdirAll(musicFolder, 0755)
+	_ = os.MkdirAll(musicFolder, 0755)
 
 	cmd := exec.Command(navidromeBin)
 	cmd.Env = append(os.Environ(),
@@ -108,15 +108,9 @@ func initDB(dataFolder, name string) {
 	_ = cmd.Wait()
 }
 
-func getDB(dataFolder string) *dbx.DB {
-	dbPath := filepath.Join(dataFolder, "navidrome.db")
-	db, err := dbx.Open("sqlite3", dbPath)
-	Expect(err).ToNot(HaveOccurred())
-	return db
-}
-
 func createFakeMedia(filePath, artist, album, title string) {
-	os.MkdirAll(filepath.Dir(filePath), 0755)
+	_ = os.MkdirAll(filepath.Dir(filePath), 0755)
+	//nolint:gosec // safe for tests
 	cmd := exec.Command("ffmpeg",
 		"-f", "lavfi",
 		"-i", "anullsrc=r=44100:cl=mono",
@@ -170,7 +164,7 @@ func startServer(dataFolder string, port int) *exec.Cmd {
 func waitForServer(port int) {
 	url := fmt.Sprintf("http://localhost:%d/ping", port)
 	for i := 0; i < 50; i++ {
-		resp, err := http.Get(url)
+		resp, err := http.Get(url) //nolint:gosec // safe for tests
 		if err == nil && resp.StatusCode == http.StatusOK {
 			resp.Body.Close()
 			return
@@ -215,7 +209,7 @@ func apiPost(port int, token, path string, payload interface{}) map[string]inter
 	defer resp.Body.Close()
 	Expect(resp.StatusCode).To(BeNumerically("<", 300))
 	var res map[string]interface{}
-	json.NewDecoder(resp.Body).Decode(&res)
+	_ = json.NewDecoder(resp.Body).Decode(&res)
 	return res
 }
 
@@ -229,7 +223,7 @@ func apiPut(port int, token, path string, payload interface{}) map[string]interf
 	defer resp.Body.Close()
 	Expect(resp.StatusCode).To(BeNumerically("<", 300))
 	var res map[string]interface{}
-	json.NewDecoder(resp.Body).Decode(&res)
+	_ = json.NewDecoder(resp.Body).Decode(&res)
 	return res
 }
 
@@ -388,7 +382,7 @@ var _ = Describe("Federation Lifecycle", func() {
 		Expect(token).ToNot(BeEmpty())
 
 		streamURL := fmt.Sprintf("http://localhost:%d/rest/getTranscodeStream?c=NavidromeUI&f=json&mediaId=%s&mediaType=song&u=admin&p=password&v=1.16.1&transcodeParams=%s", serverAPort, remoteSongID, token)
-		resp, err := http.Get(streamURL)
+		resp, err := http.Get(streamURL) //nolint:gosec // safe for tests
 		Expect(err).ToNot(HaveOccurred())
 		defer resp.Body.Close()
 		body, _ := io.ReadAll(resp.Body)
@@ -438,10 +432,11 @@ var _ = Describe("Federation Lifecycle", func() {
 		b, _ := json.Marshal(tdPayload)
 		tdReq, _ := http.NewRequest("POST", tdURL, bytes.NewReader(b))
 		tdReq.Header.Set("Content-Type", "application/json")
-		tdResp, _ := http.DefaultClient.Do(tdReq)
+		tdResp, err := http.DefaultClient.Do(tdReq)
+		Expect(err).ToNot(HaveOccurred())
 		defer tdResp.Body.Close()
 		var tdRes map[string]interface{}
-		json.NewDecoder(tdResp.Body).Decode(&tdRes)
+		_ = json.NewDecoder(tdResp.Body).Decode(&tdRes)
 		subResp := tdRes["subsonic-response"].(map[string]interface{})
 		tdData := subResp["transcodeDecision"].(map[string]interface{})
 		token := tdData["transcodeParams"].(string)
@@ -449,14 +444,14 @@ var _ = Describe("Federation Lifecycle", func() {
 		streamURL := fmt.Sprintf("http://localhost:%d/rest/getTranscodeStream?c=NavidromeUI&f=json&mediaId=%s&mediaType=song&u=admin&p=password&v=1.16.1&transcodeParams=%s", serverAPort, remoteSongID, token)
 
 		// Stream it once
-		resp, err := http.Get(streamURL)
+		resp, err := http.Get(streamURL) //nolint:gosec // safe for tests
 		Expect(err).ToNot(HaveOccurred())
 		resp.Body.Close()
 		Expect(resp.StatusCode).To(Equal(200))
 
 		// Stream it again multiple times to trigger writes and prune, wait for PruneProxyCache
 		for i := 0; i < 5; i++ {
-			resp, _ = http.Get(streamURL)
+			resp, _ = http.Get(streamURL) //nolint:gosec // safe for tests
 			resp.Body.Close()
 			time.Sleep(1 * time.Second)
 		}
@@ -499,10 +494,11 @@ var _ = Describe("Federation Lifecycle", func() {
 		b, _ := json.Marshal(tdPayload)
 		tdReq, _ := http.NewRequest("POST", tdURL, bytes.NewReader(b))
 		tdReq.Header.Set("Content-Type", "application/json")
-		tdResp, _ := http.DefaultClient.Do(tdReq)
+		tdResp, err := http.DefaultClient.Do(tdReq)
+		Expect(err).ToNot(HaveOccurred())
 		defer tdResp.Body.Close()
 		var tdRes map[string]interface{}
-		json.NewDecoder(tdResp.Body).Decode(&tdRes)
+		_ = json.NewDecoder(tdResp.Body).Decode(&tdRes)
 		subResp := tdRes["subsonic-response"].(map[string]interface{})
 		tdData := subResp["transcodeDecision"].(map[string]interface{})
 		token := tdData["transcodeParams"].(string)
@@ -515,7 +511,7 @@ var _ = Describe("Federation Lifecycle", func() {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				resp, err := http.Get(streamURL)
+				resp, err := http.Get(streamURL) //nolint:gosec // safe for tests
 				if err != nil {
 					errs <- err
 					return
@@ -588,17 +584,18 @@ var _ = Describe("Federation Lifecycle", func() {
 		b, _ := json.Marshal(tdPayload)
 		tdReq, _ := http.NewRequest("POST", tdURL, bytes.NewReader(b))
 		tdReq.Header.Set("Content-Type", "application/json")
-		tdResp, _ := http.DefaultClient.Do(tdReq)
+		tdResp, err := http.DefaultClient.Do(tdReq)
+		Expect(err).ToNot(HaveOccurred())
 		defer tdResp.Body.Close()
 		var tdRes map[string]interface{}
-		json.NewDecoder(tdResp.Body).Decode(&tdRes)
+		_ = json.NewDecoder(tdResp.Body).Decode(&tdRes)
 		subResp := tdRes["subsonic-response"].(map[string]interface{})
 		tdData := subResp["transcodeDecision"].(map[string]interface{})
 		token := tdData["transcodeParams"].(string)
 
 		streamURL := fmt.Sprintf("http://localhost:%d/rest/getTranscodeStream?c=NavidromeUI&f=json&mediaId=%s&mediaType=song&u=admin&p=password&v=1.16.1&transcodeParams=%s", serverBPort, remoteSongID, token)
 
-		resp, err := http.Get(streamURL)
+		resp, err := http.Get(streamURL) //nolint:gosec // safe for tests
 		Expect(err).ToNot(HaveOccurred())
 		defer resp.Body.Close()
 		Expect(resp.StatusCode).To(Equal(200))
@@ -636,7 +633,7 @@ var _ = Describe("Federation Lifecycle", func() {
 
 		// Create a scrobble for the remote track
 		scrobbleURL := fmt.Sprintf("http://localhost:%d/rest/scrobble.view?c=NavidromeUI&f=json&id=%s&submission=true&u=admin&p=password&v=1.16.1", serverAPort, remoteSongID)
-		resp, err := http.Get(scrobbleURL)
+		resp, err := http.Get(scrobbleURL) //nolint:gosec // safe for tests
 		Expect(err).ToNot(HaveOccurred())
 		resp.Body.Close()
 		Expect(resp.StatusCode).To(Equal(200))

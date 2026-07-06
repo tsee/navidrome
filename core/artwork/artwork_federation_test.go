@@ -43,7 +43,7 @@ var _ = Describe("Federated Artwork", func() {
 		ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			Expect(r.URL.Path).To(Equal("/rest/getCoverArt.view"))
 			Expect(r.URL.Query().Get("id")).To(Equal("remote_song_id"))
-			w.Write(expectedArt)
+			_, _ = w.Write(expectedArt)
 		}))
 		defer ts.Close()
 

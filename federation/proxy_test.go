@@ -82,7 +82,7 @@ func TestProxyArtwork(t *testing.T) {
 		assert.Contains(t, r.URL.Path, "getCoverArt")
 		assert.Equal(t, "remote123", r.URL.Query().Get("id"))
 
-		w.Write([]byte("fake_image_data"))
+		_, _ = w.Write([]byte("fake_image_data"))
 	}))
 	defer srv.Close()
 

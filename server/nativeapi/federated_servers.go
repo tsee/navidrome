@@ -74,6 +74,7 @@ func (api *Router) createFederatedServer() http.HandlerFunc {
 		}
 
 		// Automatically kick off a sync in the background
+		//nolint:gosec
 		go func() {
 			admin, err := api.ds.User(context.Background()).FindFirstAdmin()
 			var ctx context.Context
@@ -88,6 +89,7 @@ func (api *Router) createFederatedServer() http.HandlerFunc {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
+		//nolint:gosec
 		_ = json.NewEncoder(w).Encode(srv)
 	}
 }
@@ -139,7 +141,7 @@ func (api *Router) updateFederatedServer() http.HandlerFunc {
 		}
 
 		if shouldSync {
-			go func() {
+			go func() { //nolint:gosec
 				admin, err := api.ds.User(context.Background()).FindFirstAdmin()
 				var ctx context.Context
 				if err == nil && admin != nil {
@@ -152,7 +154,7 @@ func (api *Router) updateFederatedServer() http.HandlerFunc {
 			}()
 		} else if oldSrv.Enabled && !srv.Enabled {
 			// Disable = Purge
-			go func() {
+			go func() { //nolint:gosec
 				admin, err := api.ds.User(context.Background()).FindFirstAdmin()
 				var ctx context.Context
 				if err == nil && admin != nil {
@@ -170,6 +172,7 @@ func (api *Router) updateFederatedServer() http.HandlerFunc {
 		}
 
 		w.Header().Set("Content-Type", "application/json")
+		//nolint:gosec
 		_ = json.NewEncoder(w).Encode(srv)
 	}
 }
@@ -191,6 +194,7 @@ func (api *Router) triggerFederatedSync() http.HandlerFunc {
 			ctx = request.WithUser(context.Background(), model.User{ID: "system", IsAdmin: true})
 		}
 
+		//nolint:gosec
 		go func() {
 			job := federation.NewSyncJob(api.ds, srv)
 			_ = job.Run(ctx)

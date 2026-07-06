@@ -42,6 +42,7 @@ func getSyncLock(serverID string) *sync.Mutex {
 	return m
 }
 
+//nolint:gocyclo
 func (s *SyncJob) Run(ctx context.Context) error {
 	lock := getSyncLock(s.server.ID)
 	if !lock.TryLock() {
@@ -298,9 +299,9 @@ func PurgeFederatedServer(ctx context.Context, ds model.DataStore, serverID stri
 	server, err := ds.FederatedServer(ctx).FindByID(serverID)
 	if err == nil {
 		server.Enabled = true
-		ds.FederatedServer(ctx).Put(server) // Ensure it's enabled
+		_ = ds.FederatedServer(ctx).Put(server) // Ensure it's enabled
 		server.Enabled = false
-		ds.FederatedServer(ctx).Put(server) // Disable it to trigger cleanupServerAssets
+		_ = ds.FederatedServer(ctx).Put(server) // Disable it to trigger cleanupServerAssets
 	}
 }
 

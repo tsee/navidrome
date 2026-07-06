@@ -31,7 +31,6 @@ func (m *MockFedServerRepo) Delete(id string) error {
 
 type MockMediaFileRepo struct {
 	model.MediaFileRepository
-	files map[string]*model.MediaFile
 }
 
 func (m *MockMediaFileRepo) Get(id string) (*model.MediaFile, error) {
@@ -78,14 +77,14 @@ func TestSyncJob(t *testing.T) {
 
 		mux := http.NewServeMux()
 		mux.HandleFunc("/rest/ping.view", func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte(`{"subsonic-response":{"status":"ok","version":"1.16.1","type":"navidrome","serverVersion":"0.51.0"}}`))
+			_, _ = w.Write([]byte(`{"subsonic-response":{"status":"ok","version":"1.16.1","type":"navidrome","serverVersion":"0.51.0"}}`))
 		})
 
 		mux.HandleFunc("/rest/getFederationChanges.view", func(w http.ResponseWriter, r *http.Request) {
 			cursor := r.URL.Query().Get("cursor")
 			if cursor == "0" {
 				// Send some changes
-				w.Write([]byte(`{
+				_, _ = w.Write([]byte(`{
 					"nextCursor": 100,
 					"upserts": {
 						"tracks": [
@@ -105,7 +104,7 @@ func TestSyncJob(t *testing.T) {
 					}
 				}`))
 			} else if cursor == "100" {
-				w.Write([]byte(`{
+				_, _ = w.Write([]byte(`{
 					"nextCursor": 100,
 					"upserts": {},
 					"deletions": {}
@@ -145,7 +144,7 @@ func TestSyncJob(t *testing.T) {
 
 		mux := http.NewServeMux()
 		mux.HandleFunc("/rest/ping.view", func(w http.ResponseWriter, r *http.Request) {
-			w.Write([]byte(`{"subsonic-response":{"status":"ok"}}`))
+			_, _ = w.Write([]byte(`{"subsonic-response":{"status":"ok"}}`))
 		})
 
 		callCount := 0
@@ -156,7 +155,7 @@ func TestSyncJob(t *testing.T) {
 				w.WriteHeader(http.StatusGone)
 				return
 			}
-			w.Write([]byte(`{
+			_, _ = w.Write([]byte(`{
 				"nextCursor": 100,
 				"upserts": {},
 				"deletions": {}
