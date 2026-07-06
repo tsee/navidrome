@@ -29,6 +29,7 @@
 
 # Script to validate JSON translation files structure against en.json
 set -e
+export LC_ALL=C
 
 # Path to the reference English translation file
 EN_FILE="${EN_FILE:-ui/src/i18n/en.json}"
