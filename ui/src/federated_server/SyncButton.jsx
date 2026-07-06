@@ -13,8 +13,8 @@ const SyncButton = ({ record }) => {
     fetch(baseUrl(`/api/federated_server/${record.id}/sync`), {
       method: 'POST',
       headers: {
-        'x-nd-authorization': `Bearer ${token}`
-      }
+        'x-nd-authorization': `Bearer ${token}`,
+      },
     })
       .then((res) => {
         if (!res.ok) {
@@ -29,7 +29,10 @@ const SyncButton = ({ record }) => {
   }
 
   return (
-    <Button label="resources.federated_server.action.sync" onClick={handleClick}>
+    <Button
+      label="resources.federated_server.action.sync"
+      onClick={handleClick}
+    >
       <SyncIcon />
     </Button>
   )

@@ -11,13 +11,21 @@ vi.mock('react-admin', () => ({
       {children}
     </div>
   ),
-  SimpleForm: ({ children }) => <form data-testid="simple-form">{children}</form>,
+  SimpleForm: ({ children }) => (
+    <form data-testid="simple-form">{children}</form>
+  ),
   TextInput: ({ source }) => <input data-testid={`text-input-${source}`} />,
-  DateField: ({ source }) => <div data-testid={`date-field-${source}`}>Date</div>,
-  PasswordInput: ({ source }) => <input type="password" data-testid={`password-input-${source}`} />,
+  DateField: ({ source }) => (
+    <div data-testid={`date-field-${source}`}>Date</div>
+  ),
+  PasswordInput: ({ source }) => (
+    <input type="password" data-testid={`password-input-${source}`} />
+  ),
   TopToolbar: ({ children }) => <div data-testid="toolbar">{children}</div>,
   required: () => () => null,
-  BooleanInput: ({ source }) => <input type="checkbox" data-testid={`checkbox-input-${source}`} />,
+  BooleanInput: ({ source }) => (
+    <input type="checkbox" data-testid={`checkbox-input-${source}`} />
+  ),
   useRecordContext: () => ({
     id: '1',
     name: 'Test Server',

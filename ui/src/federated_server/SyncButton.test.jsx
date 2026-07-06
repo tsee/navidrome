@@ -22,7 +22,7 @@ describe('SyncButton', () => {
       Promise.resolve({
         ok: true,
         json: () => Promise.resolve({ status: 'syncing' }),
-      })
+      }),
     )
   })
 
@@ -32,9 +32,9 @@ describe('SyncButton', () => {
 
   it('calls the sync endpoint when clicked', async () => {
     const record = { id: 'test-id' }
-    
+
     render(<SyncButton record={record} />)
-    
+
     const button = screen.getByRole('button')
     fireEvent.click(button)
 
@@ -43,7 +43,7 @@ describe('SyncButton', () => {
         baseUrl('/api/federated_server/test-id/sync'),
         expect.objectContaining({
           method: 'POST',
-        })
+        }),
       )
     })
   })
